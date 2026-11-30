@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -14,7 +15,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.awt.SwingPanel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import org.cef.browser.CefBrowser
 import org.cef.browser.CefMessageRouter
 import org.cef.browser.CefFrame
@@ -982,9 +985,8 @@ fun JcefMapView(
             println("[Map] Panel size not ready yet, waiting for layout")
             return@LaunchedEffect
         }
-        println("[Map] LaunchedEffect starting, calling JcefManager.init()")
-        JcefManager.init()
-        println("[Map] JcefManager.init() done")
+        // JCEF init og'ir (birinchi marta ~100MB) — UI thread'ni bloklamaymiz.
+        withContext(Dispatchers.IO) { JcefManager.init() }
         var attempts = 0
         while (browser == null && attempts < 5) {
             attempts++
@@ -1097,6 +1099,20 @@ fun JcefMapView(
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Xarita yuklanmadi", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1B1B23))
                     Text("JCEF (brauzer) komponenti ishga tushmadi", fontSize = 12.sp, color = Color(0xFF8A85A0))
+                    JcefManager.lastError?.let { detail ->
+                        Text(
+                            detail,
+                            fontSize = 11.sp,
+                            color = Color(0xFF8A85A0),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 24.dp),
+                        )
+                    }
+                    Text(
+                        "Internet aloqasini tekshirib, ilovani qayta ishga tushiring.",
+                        fontSize = 11.sp,
+                        color = Color(0xFF8A85A0),
+                    )
                 }
             }
         }

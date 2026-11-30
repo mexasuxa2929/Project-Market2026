@@ -18,17 +18,17 @@ import mexa.club.desktop_app.di.initKoin
 import mexa.club.desktop_app.di.shutdownKoin
 import mexa.club.desktop_app.market.ui.maps.JcefManager
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 
 fun main() = application {
     var started by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        withContext(Dispatchers.IO) {
-            JcefManager.init() // ~100MB download first time
-        }
         initKoin()
         started = true
+        // JCEF (~100MB, birinchi ishga tushishda) fonda yuklanadi —
+        // ilova startini va login ekranini bloklamaydi.
+        launch(Dispatchers.IO) { JcefManager.init() }
     }
 
     val windowState = rememberWindowState(width = 1200.dp, height = 700.dp)

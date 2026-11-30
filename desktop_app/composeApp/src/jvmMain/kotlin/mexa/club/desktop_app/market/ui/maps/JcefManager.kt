@@ -16,6 +16,11 @@ object JcefManager {
     private var cefClient: CefClient? = null
     private val initialized = AtomicBoolean(false)
 
+    /** Oxirgi init xatosi (UI'da ko'rsatish uchun). Muvaffaqiyatli init'da null. */
+    @Volatile
+    var lastError: String? = null
+        private set
+
     fun init() {
         if (initialized.get()) return
         var attempt = 0
@@ -44,13 +49,17 @@ object JcefManager {
                 cefClient = cefApp?.createClient()
 
                 initialized.set(true)
+                lastError = null
             } catch (e: Exception) {
+                lastError = e.message ?: e.javaClass.simpleName
+                System.err.println("[JcefManager] init urinish $attempt/3 xato: $lastError")
                 if (attempt < 3) {
                     try { Thread.sleep(2000) } catch (_: InterruptedException) {}
                 }
             }
         }
         if (!initialized.get()) {
+            System.err.println("[JcefManager] JCEF ishga tushmadi: ${lastError ?: "noma'lum xato"}")
         }
     }
 

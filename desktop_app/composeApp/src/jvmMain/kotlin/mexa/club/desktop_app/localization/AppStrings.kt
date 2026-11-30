@@ -714,6 +714,12 @@ object AppStrings {
         AppLanguage.EN -> "WAREHOUSE ADMIN"
     }
 
+    fun verifySecureBadge(lang: AppLanguage) = when (lang) {
+        AppLanguage.UZ -> "Xavfsiz boshqaruv paneli"
+        AppLanguage.RU -> "Безопасная панель управления"
+        AppLanguage.EN -> "Secure admin panel"
+    }
+
     fun verifyLeftHeadline(lang: AppLanguage) = when (lang) {
         AppLanguage.UZ -> "Logistika tizimini boshqarishning eng samarali usuli."
         AppLanguage.RU -> "Самый эффективный способ управления логистикой."

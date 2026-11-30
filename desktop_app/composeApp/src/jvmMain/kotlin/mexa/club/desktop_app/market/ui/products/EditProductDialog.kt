@@ -122,6 +122,8 @@ fun EditProductDialog(
     var switchingVariant by remember { mutableStateOf(false) }
     var initialLoad      by remember { mutableStateOf(true) }
     var loadError      by remember { mutableStateOf<String?>(null) }
+    // "Qayta urinish" tugmasi uchun: LaunchedEffect'ni qayta ishga tushiruvchi kalit.
+    var reloadTick     by remember { mutableStateOf(0) }
 
     // ── Form state ─────────────────────────────────────────────────────────────
     var name          by remember { mutableStateOf(product.name) }
@@ -273,7 +275,7 @@ fun EditProductDialog(
     }
 
     // ── Load full product + suggested tags ─────────────────────────────────────
-    LaunchedEffect(activeProductId) {
+    LaunchedEffect(activeProductId, reloadTick) {
         // Birinchi ochilishda butun oyna spinner ko'rsatadi; siblingga o'tishda esa
         // faqat item ichida kichik spinner — dialog qayta yuklanmaydi (blink yo'q).
         if (initialLoad) loadingProduct = true else switchingVariant = true
@@ -684,7 +686,14 @@ fun EditProductDialog(
                     Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(loadError!!, color = MexaWarehouseColors.danger, fontSize = 14.sp)
-                            Button(onClick = {}, colors = ButtonDefaults.buttonColors(containerColor = MexaWarehouseColors.primary)) {
+                            Button(
+                                onClick = {
+                                    loadError = null
+                                    loadingProduct = true
+                                    reloadTick++
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = MexaWarehouseColors.primary),
+                            ) {
                                 Text(AppStrings.t(appLanguage(), "Qayta urinish"))
                             }
                         }

@@ -346,8 +346,7 @@ fun EmailVerificationScreen(
         Surface(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(32.dp)
-                .clickable(onClick = {}),
+                .padding(32.dp),
             shape = RoundedCornerShape(999.dp),
             color = Color.White,
             shadowElevation = 8.dp,
@@ -460,11 +459,19 @@ private fun VerifyLeftPanel(lang: AppLanguage) {
                             .border(2.dp, WarehousePalette.Primary, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("AR", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                        Text("MW", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                     }
                     Column {
-                        Text("Azizbek Rahimov", style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
-                        Text("Bosh Administrator", style = MaterialTheme.typography.labelSmall, color = Color(0xFF94A3B8))
+                        Text(
+                            AppStrings.verifyLeftBrand(lang),
+                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                            color = Color.White,
+                        )
+                        Text(
+                            AppStrings.verifySecureBadge(lang),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFF94A3B8),
+                        )
                     }
                 }
                 Text(

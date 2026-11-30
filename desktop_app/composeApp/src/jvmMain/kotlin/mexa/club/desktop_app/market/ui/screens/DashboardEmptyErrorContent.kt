@@ -34,7 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -75,38 +74,6 @@ fun DashboardEmptyErrorContent(
                     color = MexaWarehouseColors.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
                 )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = MexaWarehouseColors.surfaceLowest,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MexaWarehouseColors.outlineVariant),
-                ) {
-                    Row(Modifier.padding(4.dp)) {
-                        listOf("Bugun", "Hafta", "Oy").forEachIndexed { i, label ->
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = if (i == 0) MexaWarehouseColors.primary.copy(alpha = 0.08f) else Color.Transparent,
-                            ) {
-                                Text(
-                                    label,
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (i == 0) MexaWarehouseColors.primary else MexaWarehouseColors.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
-                }
-                OutlinedButton(
-                    onClick = {},
-                    enabled = false,
-                ) {
-                    Icon(Icons.Filled.CalendarMonth, null, Modifier.size(18.dp))
-                    Spacer(Modifier.size(8.dp))
-                    Text("24.05.2024 - 31.05.2024", fontSize = 14.sp)
-                }
             }
         }
 
@@ -199,7 +166,7 @@ fun DashboardEmptyErrorContent(
                 Spacer(Modifier.height(32.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Button(
-                        onClick = onRetry,
+                        onClick = if (isError) onRetry else onClearFilter,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xFF6366F1),
                             contentColor = Color.White,
@@ -218,15 +185,17 @@ fun DashboardEmptyErrorContent(
                             fontSize = 14.sp,
                         )
                     }
-                    OutlinedButton(
-                        onClick = { if (!isError) onClearFilter() else onRetry() },
-                        shape = RoundedCornerShape(8.dp),
-                    ) {
-                        Text(
-                            if (isError) "Filtrni tozalash" else "Yangi hisobot yaratish",
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 14.sp,
-                        )
+                    if (!isError) {
+                        OutlinedButton(
+                            onClick = onRetry,
+                            shape = RoundedCornerShape(8.dp),
+                        ) {
+                            Text(
+                                "Yangi hisobot yaratish",
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 14.sp,
+                            )
+                        }
                     }
                 }
 
@@ -264,16 +233,6 @@ fun DashboardEmptyErrorContent(
             }
         }
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            FeaturedPlaceholderCard(
-                title = "Ombor operatsiyalari samaradorligi",
-                modifier = Modifier.weight(1f),
-            )
-            FeaturedPlaceholderCard(
-                title = "Tahliliy hisobotlar markazi",
-                modifier = Modifier.weight(1f),
-            )
-        }
     }
 }
 
@@ -298,30 +257,4 @@ private fun GuidanceColumn(
     }
 }
 
-@Composable
-private fun FeaturedPlaceholderCard(title: String, modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .height(192.dp)
-            .fillMaxWidth()
-            .border(1.dp, MexaWarehouseColors.outlineVariant, RoundedCornerShape(12.dp))
-            .background(
-                brush = Brush.linearGradient(
-                    listOf(
-                        MexaWarehouseColors.primary.copy(alpha = 0.35f),
-                        MexaWarehouseColors.surfaceContainerLow,
-                    ),
-                ),
-                shape = RoundedCornerShape(12.dp),
-            )
-            .padding(24.dp),
-        contentAlignment = Alignment.BottomStart,
-    ) {
-        Text(
-            title,
-            color = Color.White,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
-        )
-    }
-}
+
