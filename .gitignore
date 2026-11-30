@@ -7,8 +7,8 @@ application-local.properties
 !.env.example
 
 # Yuklangan mahsulot rasmlari (ildiz: app.storage.root)
-storage/
-backups/
+/storage/
+/backups/
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/

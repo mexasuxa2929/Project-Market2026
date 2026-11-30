@@ -81,6 +81,14 @@ jobs:
     name: Docker Compose config
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      # CI'da .env yo'q — compose `:?` talab qiladigan qiymatlar uchun dummy
+      JWT_SECRET: ci-jwt-secret-ci-jwt-secret-ci-jwt-secret
+      REDIS_PASSWORD: ci-redis-password
+      APP_INTERNAL_SECRET: ci-internal-secret
+      APP_SWAGGER_PASSWORD: ci-swagger-password
+      DOMAIN: ci.example.com
+      GRAFANA_ADMIN_PASSWORD: ci-grafana-password
     steps:
       - uses: actions/checkout@v4
       - name: Validate compose files
