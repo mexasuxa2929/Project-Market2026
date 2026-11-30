@@ -195,7 +195,17 @@ private data class CourierDeliveryRow(
     val failReason: String,
 )
 
-private data class WarehouseOrder(
+/** Ombor badge'i uchun "tugatilgan" hisoblanmaydigan statuslar. */
+internal val FINISHED_ORDER_STATUSES = setOf("CANCELLED", "DELIVERED", "REFUNDED")
+
+/**
+ * Server `active-count` endpoint'i mavjud bo'lmaganda joriy sahifadagi
+ * buyurtmalardan faol sonini sanaydi (badge fallback).
+ */
+internal fun activeOrdersFallback(orders: List<WarehouseOrder>): Int =
+    orders.count { it.status.uppercase() !in FINISHED_ORDER_STATUSES }
+
+internal data class WarehouseOrder(
     val id: String,
     val orderNumber: String,
     val status: String,
@@ -216,6 +226,8 @@ private data class DetailData(
     val couriers: List<WarehouseCourierInfo> = emptyList(),
     val orders: List<WarehouseOrder> = emptyList(),
     val ordersTotal: Int = 0,
+    // Badge uchun: tugatilgan (CANCELLED/DELIVERED/REFUNDED) buyurtmalarsiz faol soni.
+    val ordersActiveTotal: Int = 0,
     val lots: List<StockLotRow> = emptyList(),
     val profitLines: List<ProfitLine> = emptyList(),
     val totalRevenue: Double = 0.0,
@@ -525,7 +537,15 @@ fun WarehouseDetailScreen(
                             itemCount = itemsArr?.size ?: 0,
                         )
                     }
-                shared.copy(orders = orders, ordersTotal = ordersTotal)
+                // Badge uchun faol soni (tugatilganlarsiz) — alohida endpoint.
+                // Eski backend'da endpoint bo'lmasa, joriy sahifadagi faollar sanaladi.
+                val activeTotal = runCatching {
+                    ApiClient.get("/api/admin/orders/active-count?warehouseId=$warehouseId")
+                }.getOrElse { null }?.let {
+                    ApiClient.parseJsonObject(it)?.let { r -> ApiClient.dataObject(r) }
+                }?.stringField("count")?.toIntOrNull()
+                    ?: activeOrdersFallback(orders)
+                shared.copy(orders = orders, ordersTotal = ordersTotal, ordersActiveTotal = activeTotal)
             }
             else -> shared
         }
@@ -555,6 +575,7 @@ fun WarehouseDetailScreen(
                     couriers = old.couriers,
                     orders = old.orders,
                     ordersTotal = old.ordersTotal,
+                    ordersActiveTotal = old.ordersActiveTotal,
                 )
             }
             DetailTab.LOW_STOCK -> {
@@ -570,6 +591,7 @@ fun WarehouseDetailScreen(
                     couriers = old.couriers,
                     orders = old.orders,
                     ordersTotal = old.ordersTotal,
+                    ordersActiveTotal = old.ordersActiveTotal,
                 )
             }
             DetailTab.HISTORY -> {
@@ -585,6 +607,7 @@ fun WarehouseDetailScreen(
                     couriers = old.couriers,
                     orders = old.orders,
                     ordersTotal = old.ordersTotal,
+                    ordersActiveTotal = old.ordersActiveTotal,
                 )
             }
             DetailTab.LOTS -> {
@@ -600,6 +623,7 @@ fun WarehouseDetailScreen(
                     couriers = old.couriers,
                     orders = old.orders,
                     ordersTotal = old.ordersTotal,
+                    ordersActiveTotal = old.ordersActiveTotal,
                 )
             }
             DetailTab.PROFIT -> {
@@ -615,6 +639,7 @@ fun WarehouseDetailScreen(
                     couriers = old.couriers,
                     orders = old.orders,
                     ordersTotal = old.ordersTotal,
+                    ordersActiveTotal = old.ordersActiveTotal,
                 )
             }
             DetailTab.ADMINS -> {
@@ -630,6 +655,7 @@ fun WarehouseDetailScreen(
                     couriers = old.couriers,
                     orders = old.orders,
                     ordersTotal = old.ordersTotal,
+                    ordersActiveTotal = old.ordersActiveTotal,
                 )
             }
             DetailTab.COURIERS -> {
@@ -645,6 +671,7 @@ fun WarehouseDetailScreen(
                     couriers = fresh.couriers,
                     orders = old.orders,
                     ordersTotal = old.ordersTotal,
+                    ordersActiveTotal = old.ordersActiveTotal,
                     courierStats = fresh.courierStats,
                 )
             }
@@ -660,6 +687,7 @@ fun WarehouseDetailScreen(
                     admins = old.admins,
                     orders = fresh.orders,
                     ordersTotal = fresh.ordersTotal,
+                    ordersActiveTotal = fresh.ordersActiveTotal,
                 )
             }
             else -> {
@@ -675,6 +703,7 @@ fun WarehouseDetailScreen(
                     couriers = old.couriers,
                     orders = old.orders,
                     ordersTotal = old.ordersTotal,
+                    ordersActiveTotal = old.ordersActiveTotal,
                 )
             }
         }
@@ -959,7 +988,7 @@ fun WarehouseDetailScreen(
                     val badge = when (t) {
                         DetailTab.LOW_STOCK -> if (data.lowAlerts.isNotEmpty()) data.lowAlerts.size.toString() else null
                         DetailTab.COURIERS -> if (data.couriers.isNotEmpty()) data.couriers.size.toString() else null
-                        DetailTab.ORDERS -> if (data.ordersTotal > 0) data.ordersTotal.toString() else null
+                        DetailTab.ORDERS -> if (data.ordersActiveTotal > 0) data.ordersActiveTotal.toString() else null
                         else -> null
                     }
                     Box(

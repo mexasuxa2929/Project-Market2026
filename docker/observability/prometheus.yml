@@ -1,0 +1,74 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: mexa-gateway
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["warehouse-gateway-service:8080"]
+
+  - job_name: mexa-auth
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["warehouse-auth-service:8081"]
+
+  - job_name: mexa-product
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["warehouse-product-service:8083"]
+
+  - job_name: mexa-warehouse
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["warehouse-warehouse-service:8084"]
+
+  - job_name: mexa-order
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["warehouse-order-service:8085"]
+
+  - job_name: mexa-notification
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["warehouse-notification-service:8087"]
+
+  - job_name: mexa-delivery
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["warehouse-delivery-service:8088"]
+
+  - job_name: mexa-report
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["warehouse-report-service:8089"]
+
+  - job_name: mexa-search
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["warehouse-search-service:8090"]
+
+  - job_name: mexa-payment
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["warehouse-payment-service:8091"]
+
+  - job_name: mexa-discount
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["warehouse-discount-service:8092"]
+
+  - job_name: mexa-shop
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["warehouse-shop-service:8094"]
+
+  - job_name: mexa-geo
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["warehouse-geo-service:8095"]
+
+  - job_name: mexa-analytics
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["warehouse-analytics-service:8096"]

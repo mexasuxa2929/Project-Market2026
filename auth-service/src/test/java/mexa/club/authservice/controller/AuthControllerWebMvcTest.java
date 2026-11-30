@@ -32,7 +32,11 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
@@ -143,6 +147,54 @@ class AuthControllerWebMvcTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(req)))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void logout_blacklistsAccessToken_andRevokesRefreshToken() throws Exception {
+        RefreshTokenRequest req = new RefreshTokenRequest();
+        req.setRefreshToken("refresh-to-revoke");
+        when(jwtUtil.remainingValiditySeconds("access-to-blacklist")).thenReturn(300L);
+        when(refreshTokenProperties.getCookie()).thenReturn(cookieProps(false));
+
+        mockMvc.perform(post("/api/auth/logout")
+                        .header("Authorization", "Bearer access-to-blacklist")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.loggedOut").value(true));
+
+        verify(tokenBlacklistService).blacklist("access-to-blacklist", 300L);
+        verify(refreshTokenService).revoke("refresh-to-revoke");
+    }
+
+    @Test
+    void logout_withoutBearerToken_stillRevokesRefreshToken() throws Exception {
+        RefreshTokenRequest req = new RefreshTokenRequest();
+        req.setRefreshToken("refresh-only");
+        when(refreshTokenProperties.getCookie()).thenReturn(cookieProps(false));
+
+        mockMvc.perform(post("/api/auth/logout")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.loggedOut").value(true));
+
+        verify(refreshTokenService).revoke("refresh-only");
+        verify(tokenBlacklistService, never()).blacklist(anyString(), anyLong());
+    }
+
+    @Test
+    void logout_clearsRefreshCookie_whenCookieEnabled() throws Exception {
+        RefreshTokenRequest req = new RefreshTokenRequest();
+        req.setRefreshToken("refresh-cookie");
+        when(refreshTokenProperties.getCookie()).thenReturn(cookieProps(true));
+
+        mockMvc.perform(post("/api/auth/logout")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req)))
+                .andExpect(status().isOk())
+                .andExpect(cookie().maxAge("refreshToken", 0));
     }
 
     private static RefreshTokenProperties.Cookie cookieProps(boolean enabled) {

@@ -38,3 +38,18 @@ springdoc:
     enabled: ${APP_SWAGGER_ENABLED:false}
   swagger-ui:
     enabled: ${APP_SWAGGER_ENABLED:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: never
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}

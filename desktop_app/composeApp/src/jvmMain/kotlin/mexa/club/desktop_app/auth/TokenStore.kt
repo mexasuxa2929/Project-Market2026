@@ -34,9 +34,14 @@ object TokenStore {
     private val lock = Any()
     private val random = SecureRandom()
 
-    private val dir: File = File(System.getProperty("user.home"), ".mexa")
-    private val keyFile: File = File(dir, ".sk")
-    private val dataFile: File = File(dir, ".sd")
+    // Testlarda `-Dmexa.token.dir=...` bilan vaqtinchalik katalogga yo'naltirish mumkin.
+    private val dir: File
+        get() = System.getProperty("mexa.token.dir")?.let(::File)
+            ?: File(System.getProperty("user.home"), ".mexa")
+    private val keyFile: File
+        get() = File(dir, ".sk")
+    private val dataFile: File
+        get() = File(dir, ".sd")
     private var migrated = false
 
     fun save(accessToken: String, refreshToken: String, expiresInSeconds: Long) = synchronized(lock) {

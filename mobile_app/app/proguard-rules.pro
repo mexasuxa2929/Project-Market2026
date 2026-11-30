@@ -47,4 +47,4 @@
 -allowaccessmodification
 -optimizationpasses 5
 -mergeinterfacesaggressively
--optimizations !code/simplification/variable,!code/simplification/!field/*,!class/merging/*
+-optimizations !code/simplification/variable,!code/simplification/field,!class/merging/*

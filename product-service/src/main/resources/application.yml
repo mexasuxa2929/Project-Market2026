@@ -115,10 +115,16 @@ springdoc:
   writer-with-default-pretty-printer: true
 
 management:
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
   health:
     db:
       enabled: false

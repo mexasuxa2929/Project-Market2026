@@ -6,10 +6,18 @@ on:
   pull_request:
     branches: [ master ]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   backend:
     name: Backend build & test
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -19,10 +27,18 @@ jobs:
           cache: maven
       - name: Run tests
         run: ./mvnw -B -ntp test
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: "**/target/surefire-reports/**"
+          retention-days: 7
 
   desktop:
-    name: Desktop compile
+    name: Desktop compile & test
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -30,13 +46,26 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: gradle
-      - name: Compile desktop app
+      - name: Compile & test desktop app
         working-directory: desktop_app
-        run: ./gradlew --no-daemon :composeApp:compileKotlinJvm
+        run: ./gradlew --no-daemon :composeApp:compileKotlinJvm :composeApp:jvmTest
+      - name: Install packaging tools
+        run: sudo apt-get update && sudo apt-get install -y fakeroot
+      - name: Package DEB
+        working-directory: desktop_app
+        run: ./gradlew --no-daemon :composeApp:packageDeb
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-test-reports
+          path: desktop_app/composeApp/build/test-results/**
+          retention-days: 7
 
   mobile:
     name: Mobile compile
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -47,3 +76,22 @@ jobs:
       - name: Compile mobile app
         working-directory: mobile_app
         run: ./gradlew --no-daemon :app:compileDebugKotlin
+
+  compose-config:
+    name: Docker Compose config
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose files
+        run: |
+          docker compose -f docker-compose.yml config -q
+          docker compose -f docker-compose.infra.yml config -q
+      - name: Validate prod overlay (HTTPS)
+        env:
+          DOMAIN: ci.example.com
+        run: docker compose -f docker-compose.yml -f docker-compose.prod.yml config -q
+      - name: Validate observability overlay
+        env:
+          GRAFANA_ADMIN_PASSWORD: ci-password
+        run: docker compose -f docker-compose.yml -f docker-compose.observability.yml config -q

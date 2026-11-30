@@ -44,6 +44,10 @@ kotlin {
             implementation(libs.koin.compose)
             // JCEF — Chromium Embedded Framework
             implementation("me.friwi:jcefmaven:146.0.10")
+
+            // GNOME accessibility (java-atk-wrapper o'rnatilgan bo'lsa qo'shiladi)
+            val atkWrapper = file("/usr/share/java/java-atk-wrapper.jar")
+            if (atkWrapper.exists()) runtimeOnly(files(atkWrapper))
         }
         jvmTest.dependencies {
             implementation(libs.junit)
@@ -84,10 +88,23 @@ compose.desktop {
             "-Dprism.verbose=true",
         )
 
+        // Linux/GNOME: Java ilova AT-SPI (accessibility) daraxtida ko'rinishi uchun.
+        // Wrapper o'rnatilmagan bo'lsa — qo'shilmaydi (ilova baribir ishlaydi).
+        if (file("/usr/share/java/java-atk-wrapper.jar").exists()) {
+            jvmArgs("-Djavax.accessibility.assistive_technologies=org.GNOME.Accessibility.AtkWrapper")
+        }
+
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "mexa.club.desktop_app"
-            packageVersion = "1.0.0"
+            packageVersion = "1.1.0"
+            vendor = "Mexa"
+            description = "Mexa Market — ombor va marketplace boshqaruv paneli"
+            copyright = "© 2026 Mexa"
+
+            linux {
+                appCategory = "Office"
+            }
         }
     }
 }

@@ -924,6 +924,17 @@ public class OrderService {
         return orderMapper.toResponse(orderRepository.save(order));
     }
 
+    /**
+     * Omborga tegishli faol buyurtmalar soni — badge/indikator uchun.
+     * Tugatilganlar (CANCELLED, DELIVERED, REFUNDED) sanalmaydi.
+     */
+    @Transactional(readOnly = true)
+    public long activeOrdersCount(UUID warehouseId) {
+        return orderRepository.countActiveByWarehouse(
+                warehouseId,
+                List.of(OrderStatus.CANCELLED, OrderStatus.DELIVERED, OrderStatus.REFUNDED));
+    }
+
     @Transactional(readOnly = true)
     public OrderStatsResponse stats() {
         LocalDateTime todayFrom = LocalDate.now().atStartOfDay();

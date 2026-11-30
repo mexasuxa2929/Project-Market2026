@@ -48,6 +48,28 @@ public class GlobalExceptionHandler {
     }
 
 
+    // O-31: majburiy query param yo'q bo'lsa — 400 (catch-all 500 emas)
+    @ExceptionHandler(org.springframework.web.bind.MissingServletRequestParameterException.class)
+    public ResponseEntity<Map<String, Object>> handleMissingParameter(
+            org.springframework.web.bind.MissingServletRequestParameterException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
+                "success", false,
+                "code", "MISSING_PARAMETER",
+                "message", "Required parameter is missing: " + ex.getParameterName()
+        ));
+    }
+
+    // O-31: noto'g'ri formatdagi param (masalan UUID) — 400
+    @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, Object>> handleTypeMismatch(
+            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
+                "success", false,
+                "code", "INVALID_PARAMETER",
+                "message", "Invalid value for parameter: " + ex.getName()
+        ));
+    }
+
     // O-31: IllegalArgumentException (controller/yordamchi kodidan) -> 400, 500 emas
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>> handleIllegalArgument(IllegalArgumentException ex) {

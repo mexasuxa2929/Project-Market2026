@@ -1,0 +1,22 @@
+# Prod reverse proxy. DOMAIN env orqali domen beriladi (masalan market.example.com).
+# Caddy TLS sertifikatni avtomatik oladi (Let's Encrypt).
+{$DOMAIN:localhost} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "geolocation=(), microphone=(), camera=()"
+		-Server
+	}
+
+	# Gateway orqali barcha API
+	reverse_proxy gateway-service:8080
+
+	log {
+		output stdout
+		format json
+	}
+}

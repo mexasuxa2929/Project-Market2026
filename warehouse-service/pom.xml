@@ -110,6 +110,17 @@
             <artifactId>h2</artifactId>
             <scope>test</scope>
         </dependency>
+    
+        <!-- Observability: Prometheus metrikalar (/actuator/prometheus) -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <!-- Distributed tracing: traceId/spanId loglarda (W3C propagation) -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-tracing-bridge-brave</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

@@ -8,6 +8,7 @@ application-local.properties
 
 # Yuklangan mahsulot rasmlari (ildiz: app.storage.root)
 storage/
+backups/
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/

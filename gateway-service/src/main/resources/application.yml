@@ -387,6 +387,16 @@ app:
       enabled: true
 
 management:
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
   health:
     redis:
       enabled: ${REDIS_HEALTH_ENABLED:false}

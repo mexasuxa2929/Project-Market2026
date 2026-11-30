@@ -1,0 +1,45 @@
+# Changelog
+
+Barcha muhim o'zgarishlar shu faylda. Format: [Keep a Changelog](https://keepachangelog.com/),
+versiyalash: [SemVer](https://semver.org/).
+
+## [2.5.0] — 2026-11-30
+
+### Qo'shildi
+- **Observability**: barcha servislarda Prometheus metrikalari (`/actuator/prometheus`),
+  `traceId`/`spanId` (Micrometer Tracing + Brave), `application` tegi.
+- **Grafana + Prometheus** overlay (`docker-compose.observability.yml`) va
+  "Mexa Market — Overview" dashboard (6 panel).
+- **HTTPS**: Caddy reverse proxy (`docker-compose.prod.yml`), avtomatik TLS,
+  xavfsizlik headerlari, gateway faqat ichki tarmoqda.
+- **Backup**: `pg-backup.sh` / `pg-restore.sh` (11 baza, SHA256, retention, MinIO opsiyasi).
+- **JWT rotatsiya**: `docker/rotate-jwt-secret.sh`.
+- Ombor tafsilotida **faol buyurtmalar badge'i** (`/api/admin/orders/active-count`),
+  eski backend uchun fallback.
+- Desktop: `AuthSessionTest`, `WarehouseOrderMetricsTest`, `TokenStoreTest`.
+- Backend: order/auth/gateway testlari (Testcontainers + PostgreSQL).
+- Desktop `.deb` paketlash (versiya `1.1.0`), CI'da `packageDeb`.
+
+### O'zgartirildi
+- CORS: 11 servisdagi wildcard olib tashlandi → `CORS_ALLOWED_ORIGINS`.
+- `GlobalExceptionHandler`: yetishmayotgan/noto'g'ri param endi **400** (avval 500).
+- Mobile: versiya `1.2.0` (versionCode 3).
+- CI: 4 xil compose konfiguratsiyasi validatsiyasi, test hisobotlari, DEB paket.
+
+### Tuzatildi
+- Mobile **release build**: `proguard-rules.pro` dagi `-optimizations` sintaksis xatosi
+  (R8 `minifyReleaseWithR8` da yiqilardi) tuzatildi; `assembleRelease` endi ishlaydi.
+- Mobile: release uchun configuration cache o'chirildi (signing script bilan mos emas).
+- `.env` build kontekstidan chiqarildi.
+
+### Xavfsizlik
+- `.dockerignore` ga `.env` qo'shildi — maxfiy kalitlar build kontekstiga tushmaydi.
+- Compose'da majburiy secretlar (`JWT_SECRET`, `REDIS_PASSWORD`, `APP_INTERNAL_SECRET`,
+  `APP_SWAGGER_PASSWORD`, `GRAFANA_ADMIN_PASSWORD`).
+
+## [2.4.0] — 2026-10-15
+
+- Audit 1–6 bosqichlari (M-*, O-*, S-*, mobile M-55..M-59).
+- Desktop: token refresh, SSE, pagination, global search, EN lokalizatsiya,
+  analytics/promotions/groups/search-ops ekranlari.
+- Delivery pricing, security audit tuzatishlari.

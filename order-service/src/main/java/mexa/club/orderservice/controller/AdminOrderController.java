@@ -88,6 +88,15 @@ public class AdminOrderController {
         return ApiResponse.ok(orderService.allOrders(page, size));
     }
 
+    @GetMapping("/active-count")
+    @Operation(summary = "Count active orders by warehouse",
+            description = "Faol buyurtmalar soni (tugatilgan CANCELLED/DELIVERED/REFUNDED sanalmaydi). Warehouse detail badge uchun.")
+    public ApiResponse<java.util.Map<String, Long>> activeCount(
+            @RequestParam UUID warehouseId
+    ) {
+        return ApiResponse.ok(java.util.Map.of("count", orderService.activeOrdersCount(warehouseId)));
+    }
+
     @GetMapping("/{id}")
     @Operation(summary = "Get any order by ID")
     @ApiResponses({

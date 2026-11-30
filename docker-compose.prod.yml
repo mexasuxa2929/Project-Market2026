@@ -1,0 +1,38 @@
+# Prod overlay: HTTPS (Caddy) + gateway portini tashqariga chiqarmaslik.
+#
+# Ishlatish:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#   DOMAIN=market.example.com .env ichida beriladi.
+#
+# Lokal sinov (TLS'siz, localhost):
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d caddy
+services:
+  caddy:
+    image: caddy:2.8-alpine
+    container_name: warehouse-caddy
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN required}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      gateway-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "caddy", "version"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Gateway faqat Caddy orqali ochiladi (tashqi port olib tashlanadi).
+  gateway-service:
+    ports: !reset []
+
+volumes:
+  caddy_data:
+  caddy_config:

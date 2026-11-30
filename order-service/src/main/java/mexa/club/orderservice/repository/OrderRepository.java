@@ -52,4 +52,18 @@ public interface OrderRepository extends JpaRepository<Order, UUID>, OrderReposi
 
     @Query("select count(o) from Order o where o.status = mexa.club.orderservice.entity.OrderStatus.PENDING")
     long countPending();
+
+    /**
+     * Omborga tegishli faol buyurtmalar soni (tugatilganlarsiz).
+     * Faol = status CANCELLED / DELIVERED / REFUNDED emas.
+     * Ombor bog'lanishi OrderItem.warehouseId orqali aniqlanadi.
+     */
+    @Query("""
+            select count(distinct o) from Order o join o.items i
+            where i.warehouseId = :warehouseId
+              and o.status not in :excluded
+            """)
+    long countActiveByWarehouse(
+            @Param("warehouseId") UUID warehouseId,
+            @Param("excluded") List<OrderStatus> excluded);
 }

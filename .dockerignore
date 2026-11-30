@@ -16,3 +16,7 @@ docker-compose.infra.yml
 .env.example
 .gitignore
 .gitattributes
+.env
+.env.*
+backups
+*.log
