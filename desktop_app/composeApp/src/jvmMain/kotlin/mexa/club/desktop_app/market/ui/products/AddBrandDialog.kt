@@ -75,6 +75,7 @@ fun AddBrandDialog(
 ) {
     val isEditMode = editBrand != null
     val scope = rememberCoroutineScope()
+    val lang = appLanguage()
 
     var name        by remember { mutableStateOf(editBrand?.name ?: "") }
     var nameError   by remember { mutableStateOf<String?>(null) }
@@ -95,13 +96,21 @@ fun AddBrandDialog(
             )
             if (chooser.showOpenDialog(null) == javax.swing.JFileChooser.APPROVE_OPTION) {
                 val file = chooser.selectedFile
-                if (file.length() <= 2L * 1024 * 1024) {
-                    logoFile = file
-                    logoBitmap = if (!file.name.endsWith(".svg", ignoreCase = true)) {
-                        runCatching {
-                            SkiaImage.makeFromEncoded(file.readBytes()).toComposeImageBitmap()
-                        }.getOrNull()
-                    } else null
+                val ext = file.extension.lowercase()
+                when {
+                    ext !in setOf("png", "jpg", "jpeg", "svg") ->
+                        saveError = AppStrings.t(lang, "Faqat PNG, JPG yoki SVG fayl tanlang")
+                    file.length() > 2L * 1024 * 1024 ->
+                        saveError = AppStrings.t(lang, "Logo hajmi 2MB dan oshmasligi kerak")
+                    else -> {
+                        saveError = null
+                        logoFile = file
+                        logoBitmap = if (ext != "svg") {
+                            runCatching {
+                                SkiaImage.makeFromEncoded(file.readBytes()).toComposeImageBitmap()
+                            }.getOrNull()
+                        } else null
+                    }
                 }
             }
         }

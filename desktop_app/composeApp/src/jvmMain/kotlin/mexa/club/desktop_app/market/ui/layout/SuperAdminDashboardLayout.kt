@@ -1,11 +1,13 @@
 package mexa.club.desktop_app.market.ui.layout
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -45,7 +47,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import mexa.club.desktop_app.update.UpdateChecker
+import mexa.club.desktop_app.update.UpdateInfo
 import androidx.compose.ui.unit.dp
 import java.util.Locale
 import mexa.club.desktop_app.auth.AuthSession
@@ -102,6 +112,12 @@ private fun avatarInitials(raw: String?): String {
 fun SuperAdminDashboardLayout(modifier: Modifier = Modifier, onLogout: () -> Unit) {
     var current by remember { mutableStateOf<AdminNavScreen>(AdminNavScreen.Dashboard) }
     var showLogoutDialog by remember { mutableStateOf(false) }
+    var updateInfo by remember { mutableStateOf<UpdateInfo?>(null) }
+
+    LaunchedEffect(Unit) {
+        // Yangi versiyani faqat bir marta, fonda tekshiramiz (offline'da jim).
+        updateInfo = withContext(Dispatchers.IO) { UpdateChecker.check() }
+    }
 
     val isSuperAdmin = AuthSession.isSuperAdmin
 
@@ -172,6 +188,37 @@ fun SuperAdminDashboardLayout(modifier: Modifier = Modifier, onLogout: () -> Uni
                 onLogout = { showLogoutDialog = true },
             )
             Column(Modifier.weight(1f).fillMaxHeight()) {
+                updateInfo?.let { info ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(Color(0xFFEFF6FF))
+                            .padding(horizontal = 24.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            AppStrings.t(topBarLang, "Yangi versiya mavjud") + ": ${info.latestVersion}",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color(0xFF1D4ED8),
+                        )
+                        TextButton(onClick = {
+                            runCatching {
+                                if (java.awt.Desktop.isDesktopSupported()) {
+                                    java.awt.Desktop.getDesktop().browse(java.net.URI(info.url))
+                                }
+                            }
+                        }) {
+                            Text(
+                                AppStrings.t(topBarLang, "Yuklab olish"),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF1D4ED8),
+                            )
+                        }
+                    }
+                }
                 SuperAdminTopBar(
                     title = items.firstOrNull { it.screen == current }?.title
                         ?: AppStrings.t(topBarLang, "Dashboard"),

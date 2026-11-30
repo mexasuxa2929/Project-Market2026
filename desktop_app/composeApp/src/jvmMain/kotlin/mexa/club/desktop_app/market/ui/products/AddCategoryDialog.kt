@@ -74,6 +74,7 @@ fun AddCategoryDialog(
     parentCategories: List<DropdownItem> = emptyList(),
 ) {
     val scope = rememberCoroutineScope()
+    val lang = appLanguage()
 
     var name        by remember { mutableStateOf("") }
     var nameError   by remember { mutableStateOf<String?>(null) }
@@ -97,13 +98,18 @@ fun AddCategoryDialog(
         )
         if (chooser.showOpenDialog(null) == javax.swing.JFileChooser.APPROVE_OPTION) {
             val file = chooser.selectedFile
-            if (file.length() <= 5L * 1024 * 1024) {
-                selectedImageFile = file
-                previewBitmap = runCatching {
-                    SkiaImage.makeFromEncoded(file.readBytes()).toComposeImageBitmap()
-                }.getOrNull()
-            } else {
-                saveError = "Rasm hajmi 5MB dan oshmasligi kerak"
+            when {
+                file.extension.lowercase() !in setOf("jpg", "jpeg", "png", "webp") ->
+                    saveError = AppStrings.t(lang, "Faqat JPG, PNG yoki WEBP rasm tanlang")
+                file.length() > 5L * 1024 * 1024 ->
+                    saveError = AppStrings.t(lang, "Rasm hajmi 5MB dan oshmasligi kerak")
+                else -> {
+                    saveError = null
+                    selectedImageFile = file
+                    previewBitmap = runCatching {
+                        SkiaImage.makeFromEncoded(file.readBytes()).toComposeImageBitmap()
+                    }.getOrNull()
+                }
             }
         }
     }

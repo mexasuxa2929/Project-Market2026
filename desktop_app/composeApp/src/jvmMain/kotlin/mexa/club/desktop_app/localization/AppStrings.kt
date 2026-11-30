@@ -2015,6 +2015,17 @@ object AppStrings {
     "WAREHOUSE ADMIN PANEL" to ("ПАНЕЛЬ АДМИНА СКЛАДА" to "WAREHOUSE ADMIN PANEL"),
     "Chiqishni tasdiqlash" to ("Подтверждение выхода" to "Confirm logout"),
     "Tizimdan chiqmoqchimisiz?" to ("Вы хотите выйти из системы?" to "Do you want to sign out?"),
+    "Faqat PNG, JPG yoki SVG fayl tanlang" to ("Выберите файл PNG, JPG или SVG" to "Choose a PNG, JPG or SVG file"),
+    "Logo hajmi 2MB dan oshmasligi kerak" to ("Размер логотипа не должен превышать 2 МБ" to "Logo size must not exceed 2 MB"),
+    "Faqat JPG, PNG yoki WEBP rasm tanlang" to ("Выберите изображение JPG, PNG или WEBP" to "Choose a JPG, PNG or WEBP image"),
+    "Rasm hajmi 5MB dan oshmasligi kerak" to ("Размер изображения не должен превышать 5 МБ" to "Image size must not exceed 5 MB"),
+    "Maksimal 5 ta rasm yuklash mumkin" to ("Можно загрузить не более 5 изображений" to "You can upload up to 5 images"),
+    "Maksimal 10 ta rasm yuklash mumkin" to ("Можно загрузить не более 10 изображений" to "You can upload up to 10 images"),
+    "Ba'zi fayllar rad etildi: faqat JPG/PNG/WEBP va 5MB gacha" to ("Некоторые файлы отклонены: только JPG/PNG/WEBP до 5 МБ" to "Some files were rejected: JPG/PNG/WEBP up to 5 MB only"),
+    "Ba'zi fayllar rad etildi: faqat JPG, PNG yoki WEBP" to ("Некоторые файлы отклонены: только JPG, PNG или WEBP" to "Some files were rejected: JPG, PNG or WEBP only"),
+    "Ba'zi fayllar rad etildi: hajmi 5MB dan oshmasligi kerak" to ("Некоторые файлы отклонены: размер больше 5 МБ" to "Some files were rejected: size exceeds 5 MB"),
+    "Yangi versiya mavjud" to ("Доступна новая версия" to "A new version is available"),
+    "Yuklab olish" to ("Скачать" to "Download"),
     )
 
     /** [uz] matnini til bo'yicha tarjima qiladi (jadvalda bo'lmasa UZ qaytariladi). */

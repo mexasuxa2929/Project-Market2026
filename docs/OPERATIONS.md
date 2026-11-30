@@ -105,3 +105,18 @@ for p in 8081 8083 8084 8085 8087 8088 8089 8090 8091 8092 8094 8095 8096; do
   printf "%s " "$p"; curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:$p/actuator/health"
 done
 ```
+
+## 9. Desktop crash loglari
+
+Ilova ushlanmagan xatoni `~/.mexa/crash/crash-<sana>-<thread>.log` ga yozadi
+(oxirgi 10 tasi saqlanadi). Foydalanuvchidan shu faylni so'rab olish mumkin:
+
+```bash
+ls -lt ~/.mexa/crash | head
+```
+
+## 10. Desktop yangilanishini tekshirish
+
+Ilova ishga tushganda GitHub Releases'dagi oxirgi versiyani bir marta tekshiradi
+(`UpdateChecker`). Yangi versiya bo'lsa yuqorida banner chiqadi va
+"Yuklab olish" sahifasini ochadi. Tarmoq bo'lmasa — jim o'tkazib yuboriladi.

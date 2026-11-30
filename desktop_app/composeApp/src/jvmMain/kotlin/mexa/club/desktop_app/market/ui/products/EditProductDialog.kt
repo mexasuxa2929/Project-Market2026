@@ -111,6 +111,7 @@ fun EditProductDialog(
     onOpenSibling: (ProductRowData) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
+    val lang = appLanguage()
 
     // Rang guruhidagi siblingga o'tganda butun dialogni yopib-qayta ochmaslik uchun (blink bo'lmasin):
     // faqat shu id ni almashtiramiz, LaunchedEffect(activeProductId) yangi mahsulot ma'lumotini yuklaydi.
@@ -492,9 +493,22 @@ fun EditProductDialog(
             if (chooser.showOpenDialog(null) == javax.swing.JFileChooser.APPROVE_OPTION) {
                 val activeExisting = existingImageUrls.count { it !in deletedUrls }
                 val remaining = 10 - activeExisting - selectedFiles.size
-                if (remaining <= 0) return@launch
+                if (remaining <= 0) {
+                    saveError = AppStrings.t(lang, "Maksimal 10 ta rasm yuklash mumkin")
+                    return@launch
+                }
+                val allowed = setOf("jpg", "jpeg", "png", "webp")
+                val rejectedType = chooser.selectedFiles.count { it.extension.lowercase() !in allowed }
+                val rejectedSize = chooser.selectedFiles.count { it.length() > 5L * 1024 * 1024 }
+                saveError = when {
+                    rejectedType > 0 && rejectedSize > 0 ->
+                        AppStrings.t(lang, "Ba'zi fayllar rad etildi: faqat JPG/PNG/WEBP va 5MB gacha")
+                    rejectedType > 0 -> AppStrings.t(lang, "Ba'zi fayllar rad etildi: faqat JPG, PNG yoki WEBP")
+                    rejectedSize > 0 -> AppStrings.t(lang, "Ba'zi fayllar rad etildi: hajmi 5MB dan oshmasligi kerak")
+                    else -> null
+                }
                 val newFiles = chooser.selectedFiles
-                    .filter { it.length() <= 5L * 1024 * 1024 }
+                    .filter { it.extension.lowercase() in allowed && it.length() <= 5L * 1024 * 1024 }
                     .take(remaining)
                 val newBitmaps = newFiles.associate { file ->
                     file.name to runCatching {

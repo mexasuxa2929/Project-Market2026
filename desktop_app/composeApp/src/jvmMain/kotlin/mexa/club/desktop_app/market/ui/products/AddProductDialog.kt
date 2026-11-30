@@ -97,6 +97,7 @@ fun AddProductDialog(
     onSaved: (List<String>) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    val lang = appLanguage()
 
     // ── Tabs ───────────────────────────────────────────────────────────────────
     val tabs = listOf("Asosiy", "Narx", "Qo'shimcha", "Rasmlar")
@@ -205,8 +206,22 @@ fun AddProductDialog(
             )
             if (chooser.showOpenDialog(null) == javax.swing.JFileChooser.APPROVE_OPTION) {
                 val remaining = 5 - selectedFiles.size
+                if (remaining <= 0) {
+                    saveError = AppStrings.t(lang, "Maksimal 5 ta rasm yuklash mumkin")
+                    return@launch
+                }
+                val allowed = setOf("jpg", "jpeg", "png", "webp")
+                val rejectedType = chooser.selectedFiles.count { it.extension.lowercase() !in allowed }
+                val rejectedSize = chooser.selectedFiles.count { it.length() > 5L * 1024 * 1024 }
+                saveError = when {
+                    rejectedType > 0 && rejectedSize > 0 ->
+                        AppStrings.t(lang, "Ba'zi fayllar rad etildi: faqat JPG/PNG/WEBP va 5MB gacha")
+                    rejectedType > 0 -> AppStrings.t(lang, "Ba'zi fayllar rad etildi: faqat JPG, PNG yoki WEBP")
+                    rejectedSize > 0 -> AppStrings.t(lang, "Ba'zi fayllar rad etildi: hajmi 5MB dan oshmasligi kerak")
+                    else -> null
+                }
                 val newFiles  = chooser.selectedFiles
-                    .filter { it.length() <= 5L * 1024 * 1024 }
+                    .filter { it.extension.lowercase() in allowed && it.length() <= 5L * 1024 * 1024 }
                     .take(remaining)
                 val newBitmaps = newFiles.associate { f ->
                     f.name to runCatching {

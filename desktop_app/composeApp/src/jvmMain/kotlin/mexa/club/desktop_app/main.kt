@@ -20,7 +20,12 @@ import mexa.club.desktop_app.market.ui.maps.JcefManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-fun main() = application {
+fun main() {
+    CrashLogger.install()
+    startApplication()
+}
+
+private fun startApplication() = application {
     var started by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {

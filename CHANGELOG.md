@@ -26,6 +26,14 @@ versiyalash: [SemVer](https://semver.org/).
 - Mobile: versiya `1.2.0` (versionCode 3).
 - CI: 4 xil compose konfiguratsiyasi validatsiyasi, test hisobotlari, DEB paket.
 
+### P2 (texnik qarz)
+- **Crash reporting**: `CrashLogger` — ushlanmagan xatolar `~/.mexa/crash/` ga (oxirgi 10 ta).
+- **Update check**: GitHub Releases'dan yangi versiya tekshiriladi, banner + yuklab olish havolasi.
+- **Testlar**: 23 → 46 (API JSON helperlar, sanalar, crash, update, versiya sinxroni).
+- **Fayl validatsiyasi**: brend/kategoriya/mahsulot rasmlarida tur va hajm bo'yicha
+  foydalanuvchiga xabar (avval jimgina rad etilardi).
+- `docs/ARCHITECTURE.md` — katta fayllarni ajratish va JSON→DTO rejasi.
+
 ### Tuzatildi
 - Desktop P0: mahsulot "Qayta urinish" tugmasi, JCEF init startup bloki,
   soxta error/profile UI olib tashlandi.
