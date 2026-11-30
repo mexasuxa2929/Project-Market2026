@@ -148,7 +148,6 @@ fun ProductPriceTierSection(
         val minQ = fMinQty.trim().toIntOrNull()
         val maxQ = fMaxQty.trim().toIntOrNull()
         val pr   = fPrice.replace(",", ".").trim().toBigDecimalOrNull()
-        println("saveTier debug: fMinQty='$fMinQty' -> minQ=$minQ, fMaxQty='$fMaxQty' -> maxQ=$maxQ, fPrice='$fPrice' -> pr=$pr, tiers=${tiers.size}")
 
         if (minQ == null || minQ < 1) { formError = "Minimal miqdor 1 dan kam bo'lmasligi kerak"; return }
         if (fMaxQty.isNotBlank() && maxQ == null) { formError = "Maksimal miqdor noto'g'ri"; return }
@@ -157,7 +156,7 @@ fun ProductPriceTierSection(
 
         val overlapping = tiers.filter { t ->
             t.id != editingId &&
-            (fMaxQty.isBlank() || maxQ!! >= t.minQty) &&
+            (fMaxQty.isBlank() || (maxQ ?: Int.MAX_VALUE) >= t.minQty) &&
             (t.maxQty == null || t.maxQty >= minQ)
         }
         if (overlapping.isNotEmpty()) { formError = "Bu oraliq mavjud bosqich bilan kesishyapti"; return }

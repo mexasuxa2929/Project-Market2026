@@ -2,6 +2,7 @@ package mexa.club.desktop_app.market.ui.delivery
 
 import mexa.club.desktop_app.localization.AppStrings
 import mexa.club.desktop_app.localization.appLanguage
+import mexa.club.desktop_app.localization.formatLocalizedDateTime
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -122,13 +123,7 @@ fun formatDeliveryAmount(raw: String): String {
 fun formatDeliveryDate(iso: String): String {
     val s = iso.trim()
     if (s.isEmpty()) return "—"
-    return runCatching {
-        val parsed = if (s.contains("T") && !s.contains("+") && !s.endsWith("Z"))
-            java.time.LocalDateTime.parse(s)
-        else
-            java.time.OffsetDateTime.parse(s).toLocalDateTime()
-        parsed.format(java.time.format.DateTimeFormatter.ofPattern("d MMM, HH:mm", java.util.Locale.ENGLISH))
-    }.getOrElse { s.take(10) }
+    return formatLocalizedDateTime(s)
 }
 
 private fun String.toBigDecimalOrNull(): java.math.BigDecimal? = runCatching { java.math.BigDecimal(this) }.getOrNull()

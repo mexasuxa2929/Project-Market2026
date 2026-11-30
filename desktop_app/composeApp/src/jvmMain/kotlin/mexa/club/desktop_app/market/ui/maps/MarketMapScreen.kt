@@ -1,8 +1,16 @@
 package mexa.club.desktop_app.market.ui.maps
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,6 +20,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -79,6 +91,7 @@ private fun parsePolygonCoords(polygonStr: String): List<List<Double>> {
 @Composable
 fun MarketMapScreen(modifier: Modifier = Modifier) {
     var loading by remember { mutableStateOf(true) }
+    var loadError by remember { mutableStateOf<String?>(null) }
     var mapZones by remember { mutableStateOf(MapScreenStateHolder.mapZones) }
     var mapAllWarehouses by remember { mutableStateOf(MapScreenStateHolder.mapAllWarehouses) }
     var selectedWarehouseId by remember { mutableStateOf(MapScreenStateHolder.selectedWarehouseId) }
@@ -139,8 +152,10 @@ fun MarketMapScreen(modifier: Modifier = Modifier) {
                 return@launch
             }
             val zones = fetchZonesByWarehouse(whId) ?: run {
+                loadError = "Zonalarni yuklab bo'lmadi. Server yoki internet aloqasini tekshiring."
                 return@launch
             }
+            loadError = null
             mapZones = zones.map { z ->
                 MapZoneData(
                     id = z.id,
@@ -170,6 +185,9 @@ fun MarketMapScreen(modifier: Modifier = Modifier) {
         scope.launch {
             val fetched = fetchAllWarehousesList()
             if (fetched == null) {
+                if (loadError == null) {
+                    loadError = "Omborlar ro'yxatini yuklab bo'lmadi."
+                }
                 return@launch
             }
             mapAllWarehouses = fetched
@@ -210,6 +228,7 @@ fun MarketMapScreen(modifier: Modifier = Modifier) {
                         }
                         reloadZones(selectedWarehouseId)
                     } catch (e: Exception) {
+                        scope.launch { loadError = "O'zgarishni saqlab bo'lmadi: ${e.message ?: "xato"}" }
                     }
                 }.start()
             },
@@ -223,6 +242,7 @@ fun MarketMapScreen(modifier: Modifier = Modifier) {
                             ApiClient.put("/api/admin/geo-zones/warehouse/$whId/position?latitude=$lat&longitude=$lng", "")
                         }
                     } catch (e: Exception) {
+                        loadError = "Ombor pozitsiyasini saqlab bo'lmadi: ${e.message ?: "xato"}"
                     }
                 }
             },
@@ -235,6 +255,7 @@ fun MarketMapScreen(modifier: Modifier = Modifier) {
                             ApiClient.delete("/api/admin/geo-zones/warehouse/$whId/position")
                         }
                     } catch (e: Exception) {
+                        loadError = "Ombor pozitsiyasini o'chirib bo'lmadi: ${e.message ?: "xato"}"
                     }
                 }
             },
@@ -244,5 +265,33 @@ fun MarketMapScreen(modifier: Modifier = Modifier) {
             onReady = { loading = false },
             modifier = Modifier.fillMaxSize(),
         )
+
+        loadError?.let { err ->
+            Row(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(16.dp)
+                    .fillMaxWidth()
+                    .background(Color(0xFFFFF4E5), RoundedCornerShape(8.dp))
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    err,
+                    color = Color(0xFF8A5200),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = {
+                    loadError = null
+                    reloadAllWarehousesList()
+                    selectedWarehouseId?.let { reloadZones(it) }
+                }) {
+                    Text("Qayta urinish", color = Color(0xFF8A5200), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
     }
 }

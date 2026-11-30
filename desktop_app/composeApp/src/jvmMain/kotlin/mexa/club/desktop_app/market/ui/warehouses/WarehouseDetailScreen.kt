@@ -1569,10 +1569,10 @@ private fun StockRow(
         }
         Row(Modifier.weight(0.6f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             IconButton(onClick = { onEditMinStock(line) }, modifier = Modifier.size(30.dp)) {
-                Icon(Icons.Default.Edit, null, tint = Color(0xFF6366F1), modifier = Modifier.size(15.dp))
+                Icon(Icons.Default.Edit, "Minimal zaxirani tahrirlash", tint = Color(0xFF6366F1), modifier = Modifier.size(15.dp))
             }
             IconButton(onClick = { onAdjust(line) }, modifier = Modifier.size(30.dp)) {
-                Icon(Icons.Default.Settings, null, tint = MexaWarehouseColors.textMuted, modifier = Modifier.size(15.dp))
+                Icon(Icons.Default.Settings, "Zaxirani tuzatish", tint = MexaWarehouseColors.textMuted, modifier = Modifier.size(15.dp))
             }
         }
     }

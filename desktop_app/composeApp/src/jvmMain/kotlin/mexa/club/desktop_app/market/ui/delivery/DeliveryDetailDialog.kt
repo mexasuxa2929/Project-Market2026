@@ -1,6 +1,8 @@
 package mexa.club.desktop_app.market.ui.delivery
 import mexa.club.desktop_app.localization.AppStrings
 import mexa.club.desktop_app.localization.appLanguage
+import mexa.club.desktop_app.localization.formatLocalizedDate
+import mexa.club.desktop_app.localization.formatLocalizedDateTime
 
 
 import androidx.compose.foundation.background
@@ -169,19 +171,12 @@ fun DeliveryDetailDialog(
 
     fun formatDate(iso: String): String {
         if (iso.isBlank()) return "—"
-        return runCatching {
-            val parsed = if (iso.contains("T") && !iso.contains("+") && !iso.endsWith("Z"))
-                java.time.LocalDateTime.parse(iso).atZone(ZoneId.systemDefault())
-            else OffsetDateTime.parse(iso).atZoneSameInstant(ZoneId.systemDefault())
-            parsed.format(DateTimeFormatter.ofPattern("d MMM, HH:mm", Locale.ENGLISH))
-        }.getOrElse { iso }
+        return formatLocalizedDateTime(iso)
     }
 
     fun formatDateShort(iso: String): String {
         if (iso.isBlank()) return "—"
-        return runCatching {
-            java.time.LocalDate.parse(iso.take(10)).format(DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH))
-        }.getOrElse { iso.take(10) }
+        return formatLocalizedDate(iso)
     }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {

@@ -51,6 +51,7 @@ import java.util.Locale
 import mexa.club.desktop_app.auth.AuthSession
 import mexa.club.desktop_app.localization.AppStrings
 import mexa.club.desktop_app.localization.appLanguage
+import mexa.club.desktop_app.localization.formatLocalizedDateLong
 import mexa.club.desktop_app.market.navigation.AdminNavScreen
 import mexa.club.desktop_app.market.session.SessionManager
 import mexa.club.desktop_app.market.ui.components.AdminSidebar
@@ -112,12 +113,9 @@ fun SuperAdminDashboardLayout(modifier: Modifier = Modifier, onLogout: () -> Uni
     )
     val topBarLang = appLanguage()
     val todayLine = remember(topBarLang) {
-        val date = try {
-            java.time.LocalDate.now()
-                .format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy, EEEE"))
-        } catch (_: Exception) {
-            ""
-        }
+        val date = runCatching {
+            formatLocalizedDateLong(java.time.LocalDate.now(), topBarLang)
+        }.getOrElse { "" }
         if (date.isBlank()) {
             null
         } else {

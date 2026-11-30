@@ -80,6 +80,7 @@ fun ReportsScreen(modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     var dashboardLoading by remember { mutableStateOf(true) }
     var dashboard by remember { mutableStateOf<DashboardStats?>(null) }
+    var dashboardError by remember { mutableStateOf<String?>(null) }
     var selectedTab by remember { mutableStateOf(0) }
     var dateFrom by remember { mutableStateOf("") }
     var dateTo by remember { mutableStateOf("") }
@@ -127,11 +128,18 @@ fun ReportsScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    LaunchedEffect(Unit) {
-        dashboardLoading = true
-        runCatching { fetchDashboard() }.onSuccess { dashboard = it }
-        dashboardLoading = false
+    fun loadDashboard() {
+        scope.launch {
+            dashboardLoading = true
+            dashboardError = null
+            runCatching { fetchDashboard() }
+                .onSuccess { dashboard = it }
+                .onFailure { dashboardError = it.message ?: "Xatolik" }
+            dashboardLoading = false
+        }
     }
+
+    LaunchedEffect(Unit) { loadDashboard() }
     LaunchedEffect(selectedTab) { loadReport() }
 
     Column(
@@ -185,6 +193,24 @@ fun ReportsScreen(modifier: Modifier = Modifier) {
         } else if (dashboardLoading) {
             Box(Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = MexaWarehouseColors.indigoAccent)
+            }
+        } else if (dashboardError != null) {
+            Row(
+                Modifier.fillMaxWidth()
+                    .background(MexaWarehouseColors.danger.copy(alpha = 0.08f), RoundedCornerShape(8.dp))
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    "Umumiy statistika yuklanmadi: ${dashboardError ?: ""}",
+                    color = MexaWarehouseColors.danger,
+                    fontSize = 13.sp,
+                    modifier = Modifier.weight(1f),
+                )
+                androidx.compose.material3.TextButton(onClick = { loadDashboard() }) {
+                    Text("Qayta urinish", color = MexaWarehouseColors.danger, fontWeight = FontWeight.SemiBold)
+                }
             }
         }
 

@@ -1,6 +1,7 @@
 package mexa.club.desktop_app.market.ui.orders
 import mexa.club.desktop_app.localization.AppStrings
 import mexa.club.desktop_app.localization.appLanguage
+import mexa.club.desktop_app.localization.formatLocalizedDateTime
 
 
 import androidx.compose.foundation.background
@@ -148,14 +149,7 @@ fun formatMoney(raw: String, currency: String = "UZS"): String {
 fun formatOrderDate(iso: String): String {
     val s = iso.trim()
     if (s.isEmpty()) return "—"
-    return runCatching {
-        val parsed = if (s.contains("T") && !s.contains("+") && !s.endsWith("Z")) {
-            java.time.LocalDateTime.parse(s).atZone(ZoneId.systemDefault())
-        } else {
-            OffsetDateTime.parse(s).atZoneSameInstant(ZoneId.systemDefault())
-        }
-        parsed.format(DateTimeFormatter.ofPattern("d MMM, HH:mm", Locale.ENGLISH))
-    }.getOrElse { s }
+    return formatLocalizedDateTime(s)
 }
 
 // ─── Screen ────────────────────────────────────────────────────────────────────

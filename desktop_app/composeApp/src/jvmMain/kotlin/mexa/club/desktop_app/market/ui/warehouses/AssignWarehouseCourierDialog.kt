@@ -243,7 +243,7 @@ fun AssignWarehouseCourierDialog(
                                         }
                                     }
                                     IconButton(onClick = { if (!saving) pendingRemove = c }, modifier = Modifier.size(28.dp)) {
-                                        Icon(Icons.Default.Close, null, tint = MexaWarehouseColors.danger, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Default.Close, "Kuryerni olib tashlash", tint = MexaWarehouseColors.danger, modifier = Modifier.size(16.dp))
                                     }
                                 }
                             }

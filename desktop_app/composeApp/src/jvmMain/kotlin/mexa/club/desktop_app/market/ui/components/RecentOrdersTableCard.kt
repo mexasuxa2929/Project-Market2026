@@ -1,6 +1,7 @@
 package mexa.club.desktop_app.market.ui.components
 import mexa.club.desktop_app.localization.AppStrings
 import mexa.club.desktop_app.localization.appLanguage
+import mexa.club.desktop_app.localization.formatLocalizedDateTime
 
 
 import androidx.compose.foundation.background
@@ -72,11 +73,7 @@ fun formatDashboardOrderAmount(raw: String): String {
 fun formatDashboardOrderTime(iso: String): String {
     val s = iso.trim()
     if (s.isEmpty()) return "—"
-    return runCatching {
-        val parsed = OffsetDateTime.parse(s)
-        val z = parsed.atZoneSameInstant(ZoneId.systemDefault())
-        z.format(DateTimeFormatter.ofPattern("HH:mm / d MMM", Locale.ENGLISH))
-    }.getOrElse { s }
+    return formatLocalizedDateTime(s, timeFirst = true)
 }
 
 fun buildRecentOrderRowFromApi(

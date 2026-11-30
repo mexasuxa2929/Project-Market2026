@@ -2,6 +2,7 @@ package mexa.club.desktop_app.market.ui.promotions
 
 import mexa.club.desktop_app.localization.AppStrings
 import mexa.club.desktop_app.localization.appLanguage
+import mexa.club.desktop_app.localization.formatLocalizedDateTime
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -148,14 +149,7 @@ private fun normalizeDateTime(raw: String): String? {
 private fun formatDateTime(iso: String): String {
     val s = iso.trim()
     if (s.isEmpty()) return "—"
-    return runCatching {
-        val parsed = if (s.contains("T") && !s.contains("+") && !s.endsWith("Z")) {
-            LocalDateTime.parse(s).atZone(ZoneId.systemDefault())
-        } else {
-            OffsetDateTime.parse(s).atZoneSameInstant(ZoneId.systemDefault())
-        }
-        parsed.format(DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH))
-    }.getOrElse { s }
+    return formatLocalizedDateTime(s, includeYear = true)
 }
 
 // ─── Screen ───────────────────────────────────────────────────────────────────

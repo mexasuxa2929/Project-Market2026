@@ -27,6 +27,12 @@ versiyalash: [SemVer](https://semver.org/).
 - CI: 4 xil compose konfiguratsiyasi validatsiyasi, test hisobotlari, DEB paket.
 
 ### Tuzatildi
+- Desktop P0: mahsulot "Qayta urinish" tugmasi, JCEF init startup bloki,
+  soxta error/profile UI olib tashlandi.
+- Desktop P1: sanalar UZ/RU/EN bo'yicha formatlanadi (`formatLocalizedDateTime`);
+  debug `println`lar tozalandi; Reports dashboard va xarita xatolari endi ko'rsatiladi;
+  interaktiv ikonkalarga `contentDescription` qo'shildi.
+- i18n regressiya testi (`LocalizationDebtTest`) — hardcoded matnlar o'sishi nazoratda.
 - Mobile **release build**: `proguard-rules.pro` dagi `-optimizations` sintaksis xatosi
   (R8 `minifyReleaseWithR8` da yiqilardi) tuzatildi; `assembleRelease` endi ishlaydi.
 - Mobile: release uchun configuration cache o'chirildi (signing script bilan mos emas).

@@ -848,14 +848,11 @@ fun JcefMapView(
         return try {
             val apiKey = GoogleMapsConfig.apiKey
             if (apiKey.isBlank()) {
-                println("[Map] WARN: GOOGLE_MAPS_API_KEY topilmadi (.env ga qo'shing)")
             }
             val html = LEAFLET_HTML.replace("__GOOGLE_MAPS_API_KEY__", apiKey)
             val encoded = Base64.getEncoder().encodeToString(html.toByteArray(Charsets.UTF_8))
             val dataUrl = "data:text/html;base64,$encoded"
-            println("[Map] HTML length=${html.length}, DataURL length=${dataUrl.length}")
             val b = JcefManager.createBrowser(dataUrl)
-            println("[Map] Browser created: ${b != null}")
             if (b != null) {
 
                 val handler = object : CefMessageRouterHandlerAdapter() {
@@ -949,12 +946,10 @@ fun JcefMapView(
                 val router = CefMessageRouter.create(handler)
                 b.getClient()?.addMessageRouter(router)
                 attachedRouter = router
-                println("[Map] Router added to client")
             }
             b
         } catch (e: Exception) {
-            println("[Map] createBrowserWithRouter FAILED: ${e.message}")
-            e.printStackTrace()
+            System.err.println("[Map] createBrowserWithRouter xato: ${e.message}")
             null
         }
     }
@@ -968,7 +963,6 @@ fun JcefMapView(
             addComponentListener(object : java.awt.event.ComponentAdapter() {
                 override fun componentResized(e: java.awt.event.ComponentEvent?) {
                     val comp = try { browser?.uiComponent } catch (_: Exception) { null }
-                    println("[Map] resized: panel=${width}x${height} browserComp=${comp?.width}x${comp?.height}")
                     panelReadyTick++
                     revalidate()
                     repaint()
@@ -982,7 +976,6 @@ fun JcefMapView(
     LaunchedEffect(panelReadyTick) {
         if (browser != null || browserFailed) return@LaunchedEffect
         if (hostPanel.width <= 0 || hostPanel.height <= 0) {
-            println("[Map] Panel size not ready yet, waiting for layout")
             return@LaunchedEffect
         }
         // JCEF init og'ir (birinchi marta ~100MB) — UI thread'ni bloklamaymiz.
@@ -990,29 +983,23 @@ fun JcefMapView(
         var attempts = 0
         while (browser == null && attempts < 5) {
             attempts++
-            println("[Map] Creating browser, attempt $attempts (panel=${hostPanel.width}x${hostPanel.height})")
             browser = createBrowserWithRouter()
             if (browser == null) {
-                println("[Map] Browser is null, retrying in 2s")
                 delay(2000)
             }
         }
         if (browser != null) {
-            println("[Map] Browser created, getting UI component")
             val comp = browser!!.getUIComponent()
-            println("[Map] UI component class: ${comp.javaClass.name}, size: ${comp.size}")
             SwingUtilities.invokeLater {
                 hostPanel.removeAll()
                 hostPanel.add(comp, BorderLayout.CENTER)
                 hostPanel.doLayout()
-                println("[Map] Component added to hostPanel, count=${hostPanel.componentCount}, panel=${hostPanel.size}, comp=${comp.size}")
                 hostPanel.revalidate()
                 hostPanel.repaint()
                 browserAttached = true
             }
             latestOnReady()
         } else {
-            println("[Map] Browser creation FAILED after $attempts attempts")
             browserFailed = true
             SwingUtilities.invokeLater { latestOnReady() }
         }
