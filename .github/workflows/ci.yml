@@ -86,7 +86,10 @@ jobs:
       JWT_SECRET: ci-jwt-secret-ci-jwt-secret-ci-jwt-secret
       REDIS_PASSWORD: ci-redis-password
       APP_INTERNAL_SECRET: ci-internal-secret
+      APP_INTERNAL_API_KEY: ci-internal-api-key
       APP_SWAGGER_PASSWORD: ci-swagger-password
+      ELASTIC_PASSWORD: ci-elastic-password
+      ES_PASSWORD: ci-elastic-password
       DOMAIN: ci.example.com
       GRAFANA_ADMIN_PASSWORD: ci-grafana-password
     steps:
