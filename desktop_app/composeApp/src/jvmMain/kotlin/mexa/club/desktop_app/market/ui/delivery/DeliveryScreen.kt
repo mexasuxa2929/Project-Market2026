@@ -321,7 +321,7 @@ fun DeliveryScreen(modifier: Modifier = Modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = searchQuery,
-                onValueChange = { searchQuery = it },
+                onValueChange = { searchQuery = it; page = 0 },
                 placeholder = { Text("Qabul qiluvchi, telefon, manzil yoki kod...", fontSize = 14.sp) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                 modifier = Modifier.weight(1f),
@@ -338,9 +338,9 @@ fun DeliveryScreen(modifier: Modifier = Modifier) {
                     shape = RoundedCornerShape(8.dp),
                 )
                 ExposedDropdownMenu(expanded = statusExpanded, onDismissRequest = { statusExpanded = false }) {
-                    DropdownMenuItem(text = { Text(AppStrings.t(appLanguage(), "Barcha holatlar")) }, onClick = { statusFilter = ALL_FILTER; statusExpanded = false })
+                    DropdownMenuItem(text = { Text(AppStrings.t(appLanguage(), "Barcha holatlar")) }, onClick = { statusFilter = ALL_FILTER; statusExpanded = false; page = 0 })
                     DELIVERY_STATUS_OPTIONS.forEach { opt ->
-                        DropdownMenuItem(text = { Text(deliveryStatusLabel(opt)) }, onClick = { statusFilter = opt; statusExpanded = false })
+                        DropdownMenuItem(text = { Text(deliveryStatusLabel(opt)) }, onClick = { statusFilter = opt; statusExpanded = false; page = 0 })
                     }
                 }
             }
@@ -355,9 +355,9 @@ fun DeliveryScreen(modifier: Modifier = Modifier) {
                     shape = RoundedCornerShape(8.dp),
                 )
                 ExposedDropdownMenu(expanded = courierExpanded, onDismissRequest = { courierExpanded = false }) {
-                    DropdownMenuItem(text = { Text("Barcha kuryerlar") }, onClick = { courierFilter = ALL_FILTER; courierExpanded = false })
+                    DropdownMenuItem(text = { Text("Barcha kuryerlar") }, onClick = { courierFilter = ALL_FILTER; courierExpanded = false; page = 0 })
                     courierList.forEach { (id, name) ->
-                        DropdownMenuItem(text = { Text(name) }, onClick = { courierFilter = id; courierExpanded = false })
+                        DropdownMenuItem(text = { Text(name) }, onClick = { courierFilter = id; courierExpanded = false; page = 0 })
                     }
                 }
             }
