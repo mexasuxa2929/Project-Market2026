@@ -66,6 +66,7 @@ fun AuditLogScreen(modifier: Modifier = Modifier, initialQuery: String = "") {
     val scope = rememberCoroutineScope()
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    var requestSeq by remember { mutableStateOf(0) }
     var logs by remember { mutableStateOf<List<AuditLogRow>>(emptyList()) }
     var searchQuery by remember { mutableStateOf(initialQuery) }
 
@@ -108,10 +109,12 @@ fun AuditLogScreen(modifier: Modifier = Modifier, initialQuery: String = "") {
 
     fun reload() {
         scope.launch {
+            val seq = ++requestSeq
             loading = true
             error = null
             runCatching { fetchLogs() }
                 .onSuccess { (rows, total) ->
+                    if (seq != requestSeq) return@onSuccess
                     totalElements = total
                     val totalPages = if (total == 0L) 1 else ((total + pageSize - 1) / pageSize).toInt()
                     if (page > totalPages - 1) {
@@ -120,8 +123,8 @@ fun AuditLogScreen(modifier: Modifier = Modifier, initialQuery: String = "") {
                         logs = rows
                     }
                 }
-                .onFailure { error = it.message ?: "Xatolik" }
-            loading = false
+                .onFailure { if (seq == requestSeq) error = it.message ?: "Xatolik" }
+            if (seq == requestSeq) loading = false
         }
     }
 

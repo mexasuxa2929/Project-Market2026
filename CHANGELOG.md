@@ -35,6 +35,10 @@ versiyalash: [SemVer](https://semver.org/).
 - `docs/ARCHITECTURE.md` — katta fayllarni ajratish va JSON→DTO rejasi.
 
 ### Tuzatildi
+- Desktop: stale response race — tez filtr/qidiruvda eski so'rov javobi yangi
+  ro'yxatni bosib ketardi (Orders/Delivery/Audit/Notifications/Warehouses/Users).
+- Desktop: o'nlik vergul (`1,5`) parse qilinadi — vazn/o'lcham/narx/sanash
+  miqdori endi 0 bo'lib qolmaydi.
 - Desktop P0: mahsulot "Qayta urinish" tugmasi, JCEF init startup bloki,
   soxta error/profile UI olib tashlandi.
 - Desktop P1: sanalar UZ/RU/EN bo'yicha formatlanadi (`formatLocalizedDateTime`);

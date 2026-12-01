@@ -160,6 +160,8 @@ fun OrdersScreen(modifier: Modifier = Modifier, initialQuery: String = "") {
     val scope = rememberCoroutineScope()
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    // Eski (sekin) so'rov javobi yangi so'rovni bosib ketmasligi uchun avlod hisoblagichi.
+    var requestSeq by remember { mutableStateOf(0) }
     var orders by remember { mutableStateOf<List<OrderRow>>(emptyList()) }
     var stats by remember { mutableStateOf<OrderStatsData?>(null) }
     var searchQuery by remember { mutableStateOf(initialQuery) }
@@ -233,10 +235,12 @@ fun OrdersScreen(modifier: Modifier = Modifier, initialQuery: String = "") {
 
     fun reload() {
         scope.launch {
+            val seq = ++requestSeq
             loading = true
             error = null
             runCatching { fetchOrders() }
                 .onSuccess { (rows, total) ->
+                    if (seq != requestSeq) return@onSuccess
                     totalElements = total
                     val totalPages = if (total == 0L) 1 else ((total + pageSize - 1) / pageSize).toInt()
                     if (page > totalPages - 1) {
@@ -245,9 +249,11 @@ fun OrdersScreen(modifier: Modifier = Modifier, initialQuery: String = "") {
                         orders = rows
                     }
                 }
-                .onFailure { error = it.message ?: "Xatolik" }
-            stats = fetchStats()
-            loading = false
+                .onFailure { if (seq == requestSeq) error = it.message ?: "Xatolik" }
+            if (seq == requestSeq) {
+                stats = fetchStats()
+                loading = false
+            }
         }
     }
 

@@ -46,6 +46,9 @@ class UsersScreenModel(
     private val _uiState = MutableStateFlow(UsersUiState.Initial)
     val uiState: StateFlow<UsersUiState> = _uiState.asStateFlow()
 
+    // Eski so'rov javobi yangi so'rovni bosib ketmasligi uchun avlod hisoblagichi.
+    private var requestSeq = 0
+
     fun loadRoles() {
         screenModelScope.launch {
             val token = AuthSession.accessToken ?: return@launch
@@ -62,27 +65,30 @@ class UsersScreenModel(
 
     fun loadUsers() {
         screenModelScope.launch {
+            val seq = ++requestSeq
             _uiState.update { it.copy(isLoading = true, error = null) }
             val token = AuthSession.accessToken
             if (token.isNullOrBlank()) {
-                _uiState.update { it.copy(isLoading = false, error = "Sessiya topilmadi") }
+                if (seq == requestSeq) {
+                    _uiState.update { it.copy(isLoading = false, error = "Sessiya topilmadi") }
+                }
                 return@launch
             }
             val s = _uiState.value
-            when (
-                val r = repository.listUsersPage(
-                    token = token,
-                    page = s.currentPage - 1,
-                    size = s.pageSize,
-                    keyword = s.searchQuery.takeIf { it.isNotBlank() },
-                    role = s.roleFilter,
-                    enabled = when (s.statusFilter) {
-                        UserStatus.ACTIVE.name -> true
-                        UserStatus.BLOCKED.name -> false
-                        else -> null
-                    },
-                )
-            ) {
+            val r = repository.listUsersPage(
+                token = token,
+                page = s.currentPage - 1,
+                size = s.pageSize,
+                keyword = s.searchQuery.takeIf { it.isNotBlank() },
+                role = s.roleFilter,
+                enabled = when (s.statusFilter) {
+                    UserStatus.ACTIVE.name -> true
+                    UserStatus.BLOCKED.name -> false
+                    else -> null
+                },
+            )
+            if (seq != requestSeq) return@launch
+            when (r) {
                 is AuthApiResult.Ok -> {
                     _uiState.update {
                         it.copy(
