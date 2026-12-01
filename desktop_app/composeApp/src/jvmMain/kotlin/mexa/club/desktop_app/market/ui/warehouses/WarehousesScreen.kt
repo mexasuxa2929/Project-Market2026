@@ -119,15 +119,18 @@ fun WarehousesScreen(modifier: Modifier = Modifier, initialQuery: String = "") {
     var searchQuery by remember { mutableStateOf(initialQuery) }
 
     // T-H1: global qidiruvdan kelgan so'rovni qo'llash (ekran allaqachon ochiq bo'lsa ham)
+    var page by remember { mutableStateOf(0) }
     LaunchedEffect(initialQuery) {
-        if (initialQuery.isNotBlank()) searchQuery = initialQuery
+        if (initialQuery.isNotBlank()) {
+            searchQuery = initialQuery
+            page = 0
+        }
     }
     var statusFilter by remember { mutableStateOf("__all__") }
     var gridView by remember { mutableStateOf(true) }
     var statusExpanded by remember { mutableStateOf(false) }
     var showAddDialog by remember { mutableStateOf(false) }
     var editTarget by remember { mutableStateOf<WarehouseCardData?>(null) }
-    var page by remember { mutableStateOf(0) }
     var pageSize by remember { mutableStateOf(20) }
     var totalElements by remember { mutableStateOf(0L) }
     var stats by remember { mutableStateOf(WarehouseStatsData()) }

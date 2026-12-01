@@ -622,10 +622,15 @@ private fun InventorySessionDialog(
                                     OutlinedButton(
                                         onClick = {
                                             scope.launch {
+                                                var skipped = 0
                                                 current.items.forEach { item ->
                                                     val raw = countedInputs.value[item.id]?.trim()
                                                     if (raw.isNullOrEmpty()) return@forEach
-                                                    val qty = raw.toDoubleLenient() ?: return@forEach
+                                                    val qty = raw.toDoubleLenient()
+                                                    if (qty == null) {
+                                                        skipped++
+                                                        return@forEach
+                                                    }
                                                     runCatching {
                                                         withContext(Dispatchers.IO) {
                                                             ApiClient.put(
@@ -634,6 +639,11 @@ private fun InventorySessionDialog(
                                                             )
                                                         }
                                                     }
+                                                }
+                                                error = if (skipped > 0) {
+                                                    "$skipped ta qiymat noto'g'ri — faqat son kiriting"
+                                                } else {
+                                                    null
                                                 }
                                                 refresh()
                                             }

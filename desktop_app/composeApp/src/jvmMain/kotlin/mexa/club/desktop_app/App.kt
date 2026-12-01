@@ -96,7 +96,9 @@ fun App() {
                             MarketSessionGate.setReady(false)
                             GatewayRealtimeHub.stop()
                             val sessionOk = withContext(Dispatchers.IO) {
-                                authApi.refreshAccessOnAppResume()
+                                // Istisno bo'lsa ham davom etamiz — aks holda dashboard
+                                // abadiy "yuklanmoqda" holatida qolardi (awaitReady).
+                                runCatching { authApi.refreshAccessOnAppResume() }.getOrDefault(false)
                             }
                             if (!sessionOk) {
                                 MarketSessionGate.setReady(false)

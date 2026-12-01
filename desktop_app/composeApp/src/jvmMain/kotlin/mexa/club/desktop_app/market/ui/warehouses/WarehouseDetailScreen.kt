@@ -754,9 +754,13 @@ fun WarehouseDetailScreen(
                     if (!blocking) return@launch
                     DetailData()
                 }
-                data = mergeDetailData(data, fresh, active)
-                loadedTabs = setOf(active)
-                loadedOnce = loadedOnce + active
+                // Tab almashgan bo'lsa eski tab javobini qo'llamaymiz — aks holda
+                // `loadedTabs` reset bo'lib, yangi tab noto'g'ri spinner ko'rsatardi.
+                if (tab == active) {
+                    data = mergeDetailData(data, fresh, active)
+                    loadedTabs = setOf(active)
+                    loadedOnce = loadedOnce + active
+                }
             } finally {
                 if (ownsIndicator) refreshCount--
                 else if (blocking) loading = false

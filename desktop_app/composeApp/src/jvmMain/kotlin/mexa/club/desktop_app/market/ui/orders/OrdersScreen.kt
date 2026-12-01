@@ -167,15 +167,18 @@ fun OrdersScreen(modifier: Modifier = Modifier, initialQuery: String = "") {
     var searchQuery by remember { mutableStateOf(initialQuery) }
 
     // T-H1: global qidiruvdan kelgan so'rovni qo'llash (ekran allaqachon ochiq bo'lsa ham)
+    var page by remember { mutableStateOf(0) }
     LaunchedEffect(initialQuery) {
-        if (initialQuery.isNotBlank()) searchQuery = initialQuery
+        if (initialQuery.isNotBlank()) {
+            searchQuery = initialQuery
+            page = 0
+        }
     }
     var statusFilter by remember { mutableStateOf("__all__") }
     var statusExpanded by remember { mutableStateOf(false) }
     var paymentFilter by remember { mutableStateOf("__all__") }
     var paymentExpanded by remember { mutableStateOf(false) }
     var selectedOrder by remember { mutableStateOf<OrderRow?>(null) }
-    var page by remember { mutableStateOf(0) }
     var pageSize by remember { mutableStateOf(20) }
     // Server pagination (T-H4): jami soni serverdan
     var totalElements by remember { mutableStateOf(0L) }

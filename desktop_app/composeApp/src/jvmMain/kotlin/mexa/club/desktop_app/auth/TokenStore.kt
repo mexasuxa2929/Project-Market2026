@@ -95,13 +95,15 @@ object TokenStore {
             val oldExpires = prefs.getLong(PREF_EXPIRES, 0L)
             val expiresAt = oldExpires.coerceAtLeast(System.currentTimeMillis())
             writeSecure(dataFile, encrypt("$expiresAt\n$oldAccess\n$oldRefresh".toByteArray(Charsets.UTF_8)))
+            // Faqat muvaffaqiyatli yozilgandan keyin plaintextni o'chiramiz —
+            // aks holda eski token ham yo'qolib ketardi.
+            prefs.remove(PREF_ACCESS)
+            prefs.remove(PREF_REFRESH)
+            prefs.remove(PREF_EXPIRES)
+            prefs.flush()
         } catch (_: Exception) {
-            // Migratsiya chiqsa ham plaintextni o'chiramiz (token yangilanib qayta yoziladi)
+            // Yozish muvaffaqiyatsiz bo'lsa plaintext saqlanadi, keyingi urinishda qayta uriniladi.
         }
-        prefs.remove(PREF_ACCESS)
-        prefs.remove(PREF_REFRESH)
-        prefs.remove(PREF_EXPIRES)
-        prefs.flush()
     }
 
     // ── Shifrlash ─────────────────────────────────────────────────────────────

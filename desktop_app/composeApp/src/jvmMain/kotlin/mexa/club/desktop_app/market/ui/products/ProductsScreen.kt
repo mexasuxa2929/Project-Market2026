@@ -164,8 +164,12 @@ fun ProductsScreen(modifier: Modifier = Modifier, initialQuery: String = "") {
     var searchQuery     by remember { mutableStateOf(initialQuery) }
 
     // T-H1: global qidiruvdan kelgan so'rovni qo'llash (ekran allaqachon ochiq bo'lsa ham)
+    var page by remember { mutableStateOf(0) }
     LaunchedEffect(initialQuery) {
-        if (initialQuery.isNotBlank()) searchQuery = initialQuery
+        if (initialQuery.isNotBlank()) {
+            searchQuery = initialQuery
+            page = 0
+        }
     }
     var catId           by remember { mutableStateOf("") }
     var catName         by remember { mutableStateOf("Barcha kategoriyalar") }
@@ -174,7 +178,6 @@ fun ProductsScreen(modifier: Modifier = Modifier, initialQuery: String = "") {
     var activeTab       by remember { mutableStateOf("Hammasi") }
 
     // Pagination
-    var page            by remember { mutableStateOf(0) }
     var pageSize        by remember { mutableStateOf(20) }
     var totalElements   by remember { mutableStateOf(0) }
     var totalPages      by remember { mutableStateOf(1) }

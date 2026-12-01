@@ -117,7 +117,9 @@ fun formatDeliveryAmount(raw: String): String {
         val d = w.removePrefix("-")
         sign + d.reversed().chunked(3).joinToString(" ").reversed()
     }
-    return "$whole UZS"
+    val frac = parts.getOrNull(1)
+    val number = if (frac != null && frac.isNotEmpty()) "$whole.$frac" else whole
+    return "$number UZS"
 }
 
 fun formatDeliveryDate(iso: String): String {

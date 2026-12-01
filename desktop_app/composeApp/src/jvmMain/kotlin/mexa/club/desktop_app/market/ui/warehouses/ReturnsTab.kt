@@ -67,6 +67,7 @@ import mexa.club.desktop_app.market.api.ApiClient
 import mexa.club.desktop_app.market.api.itemsOrContentArray
 import mexa.club.desktop_app.market.api.jsonString
 import mexa.club.desktop_app.market.api.stringField
+import mexa.club.desktop_app.market.api.toDoubleLenient
 import mexa.club.desktop_app.market.ui.components.PaginationBar
 import mexa.club.desktop_app.market.ui.theme.MexaWarehouseColors
 
@@ -679,8 +680,10 @@ private fun ReturnDraftRow(
         OutlinedTextField(
             value = quantityText,
             onValueChange = { raw ->
-                quantityText = raw.filter { it.isDigit() || it == '.' }
-                onUpdate(item.copy(quantity = quantityText.toDoubleOrNull() ?: 0.0))
+                val cleaned = raw.filter { it.isDigit() || it == '.' || it == ',' }
+                val normalized = cleaned.replace(',', '.')
+                quantityText = normalized
+                onUpdate(item.copy(quantity = normalized.toDoubleLenient() ?: 0.0))
             },
             placeholder = { Text("Miqdor", fontSize = 13.sp) },
             singleLine = true,
