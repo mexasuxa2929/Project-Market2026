@@ -373,6 +373,14 @@ fun WarehouseDetailScreen(
         val usedVolumeM3 = (capacityObj?.get("usedVolumeM3") as? JsonPrimitive)?.content?.toDoubleOrNull() ?: 0.0
         val capacityPct = (capacityObj?.get("capacityPct") as? JsonPrimitive)?.content?.toIntOrNull() ?: 0
 
+        // Buyurtmalar badge'i — ombor ochilishi bilanoq ko'rinsin (ORDERS tabini
+        // ochish shart bo'lmasin). Endpoint bo'lmasa 0 (badge yashirin).
+        val activeOrdersTotal = runCatching {
+            ApiClient.get("/api/admin/orders/active-count?warehouseId=$warehouseId")
+        }.getOrElse { null }?.let {
+            ApiClient.parseJsonObject(it)?.let { r -> ApiClient.dataObject(r) }
+        }?.stringField("count")?.toIntOrNull() ?: 0
+
         DetailData(
             stockLines = stockLines,
             stockTotal = stockTotal,
@@ -381,6 +389,7 @@ fun WarehouseDetailScreen(
             capacityM3 = capacityM3,
             usedVolumeM3 = usedVolumeM3,
             capacityPct = capacityPct,
+            ordersActiveTotal = activeOrdersTotal,
         )
     }
 
@@ -560,6 +569,7 @@ fun WarehouseDetailScreen(
             capacityM3 = fresh.capacityM3,
             usedVolumeM3 = fresh.usedVolumeM3,
             capacityPct = fresh.capacityPct,
+            ordersActiveTotal = fresh.ordersActiveTotal,
         )
         when (active) {
             DetailTab.STOCK -> {
