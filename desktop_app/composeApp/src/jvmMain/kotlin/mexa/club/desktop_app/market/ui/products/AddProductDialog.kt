@@ -85,6 +85,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import mexa.club.desktop_app.market.api.ApiClient
+import mexa.club.desktop_app.market.api.toDoubleLenient
+import mexa.club.desktop_app.market.api.toIntLenient
 import mexa.club.desktop_app.market.ui.theme.MexaWarehouseColors
 import org.jetbrains.skia.Image as SkiaImage
 
@@ -264,12 +266,12 @@ fun AddProductDialog(
                         if (selCatId.isNotBlank())  append("\"categoryId\":\"$selCatId\",")
                         if (selBrandId.isNotBlank()) append("\"brandId\":\"$selBrandId\",")
                         if (manufacturerName.isNotBlank()) append("\"manufacturerName\":\"${manufacturerName.trim().replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r")}\",")
-                        append("\"leadTimeDays\":${leadTimeDays.toIntOrNull() ?: 0},")
-                        append("\"minStock\":${minStock.toIntOrNull() ?: 0},")
-                        append("\"weight\":${weight.toDoubleOrNull() ?: 0.0},")
-                        append("\"length\":${dimL.toDoubleOrNull() ?: 0.0},")
-                        append("\"width\":${dimW.toDoubleOrNull() ?: 0.0},")
-                        append("\"height\":${dimH.toDoubleOrNull() ?: 0.0},")
+                        append("\"leadTimeDays\":${leadTimeDays.toIntLenient() ?: 0},")
+                        append("\"minStock\":${minStock.toIntLenient() ?: 0},")
+                        append("\"weight\":${weight.toDoubleLenient() ?: 0.0},")
+                        append("\"length\":${dimL.toDoubleLenient() ?: 0.0},")
+                        append("\"width\":${dimW.toDoubleLenient() ?: 0.0},")
+                        append("\"height\":${dimH.toDoubleLenient() ?: 0.0},")
                         if (packageType.isNotBlank()) append("\"packageType\":\"${packageType.trim().replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r")}\",")
                         append("\"fragile\":$fragile,")
                         append("\"active\":$active,")
@@ -283,7 +285,7 @@ fun AddProductDialog(
                         if (metaDescription.isNotBlank())  append("\"metaDescription\":\"${metaDescription.trim().replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r")}\",")
                         if (material.isNotBlank())         append("\"material\":\"${material.trim().replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r")}\",")
                         if (countryOfOrigin.isNotBlank())  append("\"countryOfOrigin\":\"${countryOfOrigin.trim().replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r")}\",")
-                        val wm = warrantyMonths.toIntOrNull() ?: 0
+                        val wm = warrantyMonths.toIntLenient() ?: 0
                         if (wm > 0) append("\"warrantyMonths\":$wm,")
                         // Tarjimalar
                         append("\"nameTranslations\":{")

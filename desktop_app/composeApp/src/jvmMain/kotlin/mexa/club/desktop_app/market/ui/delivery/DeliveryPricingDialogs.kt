@@ -1,4 +1,5 @@
 package mexa.club.desktop_app.market.ui.delivery
+import mexa.club.desktop_app.market.api.toBigDecimalLenient
 import mexa.club.desktop_app.localization.AppStrings
 import mexa.club.desktop_app.localization.appLanguage
 
@@ -106,7 +107,7 @@ fun buildJson(fields: List<PricingField>): String =
                 val raw = f.value.trim()
                 if (raw.isEmpty()) "$key:null"
                 else {
-                    val n = raw.toBigDecimalOrNull()
+                    val n = raw.toBigDecimalLenient()
                     if (n != null) "$key:$n" else "$key:\"${esc(raw)}\""
                 }
             }

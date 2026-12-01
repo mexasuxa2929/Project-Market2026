@@ -49,4 +49,4 @@ cd desktop_app
 | delivery-service | 17 |
 | payment-service | 6 |
 | warehouse (root) | 9 |
-| desktop_app | 46 |
+| desktop_app | 51 |

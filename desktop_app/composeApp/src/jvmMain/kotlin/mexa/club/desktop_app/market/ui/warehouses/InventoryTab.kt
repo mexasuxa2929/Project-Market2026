@@ -62,6 +62,7 @@ import mexa.club.desktop_app.market.api.ApiClient
 import mexa.club.desktop_app.market.api.itemsOrContentArray
 import mexa.club.desktop_app.market.api.jsonString
 import mexa.club.desktop_app.market.api.stringField
+import mexa.club.desktop_app.market.api.toDoubleLenient
 import mexa.club.desktop_app.market.ui.components.PaginationBar
 import mexa.club.desktop_app.market.ui.theme.MexaWarehouseColors
 
@@ -624,7 +625,7 @@ private fun InventorySessionDialog(
                                                 current.items.forEach { item ->
                                                     val raw = countedInputs.value[item.id]?.trim()
                                                     if (raw.isNullOrEmpty()) return@forEach
-                                                    val qty = raw.toDoubleOrNull() ?: return@forEach
+                                                    val qty = raw.toDoubleLenient() ?: return@forEach
                                                     runCatching {
                                                         withContext(Dispatchers.IO) {
                                                             ApiClient.put(
